@@ -1,3 +1,4 @@
+
 const express=require("express");
 const app= express();
 const port= process.env.PORT || 3000;
@@ -31,6 +32,11 @@ app.get("/api/users",function(req,res){
     res.status(200).json(users);
 });
 
+app.get("/api/users/randomuser",function(req,res){
+    const randomIndex = Math.floor(Math.random()*users.length);
+    return res.status(200).json(users[randomIndex]);
+});
+
 app.get("/api/users/:id",function(req,res){
     var id=Number(req.params.id);
     var index=findIndex(id);
@@ -55,8 +61,6 @@ app.post("/api/users",function(req,res){
         res.status(400).json({"Message":"Name is required"});
     }
 
-
-
     const newUser = {
         "id": newid++,
         "name": req.body.name,
@@ -67,6 +71,42 @@ app.post("/api/users",function(req,res){
     return res.status(201).json({
         "Message":"User added successfully",
         newUser
+    });
+});
+
+app.patch("/api/users/:id",function(req,res){
+    var id=Number(req.params.id);
+    var index=findIndex(id);
+    if(index==-1){
+        res.status(400).json({"Message":"User not found"});
+    }
+    if(req.body.name){
+        users[index].name=req.body.name;
+    }
+    if(req.body.gender){
+        users[index].gender=req.body.gender;
+    }
+    if(req.body.image){
+        users[index].image=req.body.image;
+    }
+    return res.status(200).json({
+        "Message":"User updated successfully",
+        user:users[index]
+    });
+});
+
+
+app.delete("/api/users/:id",function(req,res){
+    var id=Number(req.params.id);
+    var index=findIndex(id);
+    if(index==-1){
+        res.status(400).json({"Message":"User not found"});
+    }
+    const deletedUser=users[index];
+    users.splice(index,1);
+    return res.status(200).json({
+        "Message":"User deleted successfully",
+        user:deletedUser
     });
 });
 
